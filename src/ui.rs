@@ -72,17 +72,18 @@ impl Ui {
     }
 
     pub fn heading(&self, config: &ClientConfig) {
-        let version = config.display_version().unwrap_or("-");
+        let name = sanitize_terminal_text(&config.name);
+        let version = sanitize_terminal_text(config.display_version().unwrap_or("-"));
         println!();
         println!(
             "{}",
             self.style(CYAN, "========================================")
         );
-        println!("  {}", self.style(BOLD, &config.name));
+        println!("  {}", self.style(BOLD, &name));
         println!(
             "  {}: {}",
             self.text("版本", "Version"),
-            self.style(DIM, version)
+            self.style(DIM, &version)
         );
         println!(
             "{}",
@@ -132,7 +133,11 @@ impl Ui {
             "{}",
             self.style(BOLD, self.text("安装设置", "Installation settings"))
         );
-        println!("  {:<20} {}", self.text("安装位置:", "Location:"), location);
+        println!(
+            "  {:<20} {}",
+            self.text("安装位置:", "Location:"),
+            sanitize_terminal_text(location)
+        );
         println!(
             "  {:<20} {}",
             self.text("开始菜单文件夹:", "Start Menu folder:"),
@@ -169,14 +174,16 @@ impl Ui {
             let reason = state.reason.as_deref().unwrap_or_else(|| {
                 self.text("当前操作不被允许。", "This operation is not allowed.")
             });
-            self.warning(reason);
+            self.warning(&sanitize_terminal_text(reason));
         } else if !state.valid {
-            self.warning(state.reason.as_deref().unwrap_or_else(|| {
-                self.text(
-                    "无法读取现有安装状态。",
-                    "Could not read the existing installation state.",
-                )
-            }));
+            self.warning(&sanitize_terminal_text(
+                state.reason.as_deref().unwrap_or_else(|| {
+                    self.text(
+                        "无法读取现有安装状态。",
+                        "Could not read the existing installation state.",
+                    )
+                }),
+            ));
         }
     }
 
@@ -240,16 +247,21 @@ impl Ui {
             self.print_result_details(finished, location);
             println!(
                 "{}",
-                finished
-                    .error
-                    .as_deref()
-                    .unwrap_or_else(|| self.text("未知安装错误。", "Unknown installation error."))
+                sanitize_terminal_text(
+                    finished.error.as_deref().unwrap_or_else(
+                        || self.text("未知安装错误。", "Unknown installation error.")
+                    )
+                )
             );
         }
     }
 
     fn print_result_details(&self, finished: &Finished, location: &str) {
-        println!("  {:<20} {}", self.text("安装位置:", "Location:"), location);
+        println!(
+            "  {:<20} {}",
+            self.text("安装位置:", "Location:"),
+            sanitize_terminal_text(location)
+        );
         if let Some(operation) = finished.operation {
             println!(
                 "  {:<20} {}",
@@ -274,7 +286,11 @@ impl Ui {
     }
 
     pub fn warning(&self, message: &str) {
-        println!("{} {message}", self.style(YELLOW, "[!]"));
+        println!(
+            "{} {}",
+            self.style(YELLOW, "[!]"),
+            sanitize_terminal_text(message)
+        );
     }
 
     pub fn operation(&self, operation: Operation) -> &'static str {
@@ -306,7 +322,7 @@ impl Ui {
             (Language::EnUs, "committing") => "Committing installation",
             (Language::EnUs, "creatingShortcuts") => "Creating shortcuts",
             (Language::EnUs, "finishing") => "Finishing installation",
-            (_, other) => other,
+            (_, other) => return sanitize_terminal_text(other),
         };
         value.to_string()
     }
@@ -364,6 +380,17 @@ impl Ui {
     }
 }
 
+pub fn sanitize_terminal_text(value: &str) -> String {
+    value
+        .chars()
+        .map(|character| match character {
+            '\r' | '\n' | '\t' => ' ',
+            character if character.is_control() => '?',
+            character => character,
+        })
+        .collect()
+}
+
 fn parse_bool_input(value: &str, default: bool) -> Option<bool> {
     match value.to_ascii_lowercase().as_str() {
         "" => Some(default),
@@ -400,5 +427,9 @@ mod tests {
         assert_eq!(parse_bool_input("yes", false), Some(true));
         assert_eq!(parse_bool_input("0", true), Some(false));
         assert_eq!(parse_bool_input("maybe", true), None);
+        assert_eq!(
+            sanitize_terminal_text("safe\x1b[31m\nnext"),
+            "safe?[31m next"
+        );
     }
 }

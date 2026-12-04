@@ -15,6 +15,7 @@ pub use frame::{Frame, FrameDecoder};
 pub use i18n::Language;
 pub use messages::{Finished, InstallState, Operation, Progress};
 pub use session::{BackendEvent, BackendSession};
+pub use ui::sanitize_terminal_text;
 
 use anyhow::Result;
 

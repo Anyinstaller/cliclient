@@ -1,0 +1,42 @@
+[package]
+name = "cliclient"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.95"
+description = "A terminal-based AIP v1 installer client"
+license = "MPL-2.0"
+repository = "https://github.com/Anyinstaller/cliclient"
+
+[[bin]]
+name = "cliclient"
+path = "src/main.rs"
+
+[lib]
+name = "cliclient"
+path = "src/lib.rs"
+
+[dependencies]
+anyhow = "1.0"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+windows = { version = "0.62", features = [
+  "Win32_Foundation",
+  "Win32_Globalization",
+  "Win32_Storage_FileSystem",
+  "Win32_System_Console",
+  "Win32_System_IO",
+  "Win32_System_Pipes",
+  "Win32_Security",
+  "Win32_System_Threading",
+] }
+
+[dev-dependencies]
+assert_cmd = "2.0"
+predicates = "3.1"
+tempfile = "3.27"
+wait-timeout = "0.2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

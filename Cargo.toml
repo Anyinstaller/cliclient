@@ -1,6 +1,6 @@
 [package]
 name = "cliclient"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.95"
 description = "A terminal-based AIP v1 installer client"

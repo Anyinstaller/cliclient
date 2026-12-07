@@ -96,7 +96,7 @@ impl Ui {
             let value = self.prompt(&format!(
                 "{} [{}]: ",
                 self.text("安装位置", "Install location"),
-                default
+                sanitize_terminal_text(default)
             ))?;
             let value = if value.trim().is_empty() {
                 default.trim().to_string()
@@ -160,14 +160,16 @@ impl Ui {
         );
         if let Some(current) = &state.current_version {
             println!(
-                "  {}: {current}",
-                self.text("已安装版本", "Installed version")
+                "  {}: {}",
+                self.text("已安装版本", "Installed version"),
+                sanitize_terminal_text(current)
             );
         }
         if let Some(version) = &state.version {
             println!(
-                "  {}: {version}",
-                self.text("安装器版本", "Installer version")
+                "  {}: {}",
+                self.text("安装器版本", "Installer version"),
+                sanitize_terminal_text(version)
             );
         }
         if !state.allowed {
